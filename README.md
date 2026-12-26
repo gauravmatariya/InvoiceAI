@@ -5,7 +5,8 @@
 ## Deployment & Repository Links
 
 - **GitHub Repository:** [https://github.com/gauravmatariya/InvoiceAI](https://github.com/gauravmatariya/InvoiceAI)
-- **Live Vercel Production URL:** _Pending PostgreSQL & private object storage provisioning on `invoiceai-desk`_
+- **Live Vercel Production URL:** [https://invoiceai-desk.vercel.app](https://invoiceai-desk.vercel.app) (`bom1` Fluid Compute + Supabase PostgreSQL + Private Vercel Blob)
+- **Release Readiness:** Private pilot ready for supervised testing (all engineering gates verified; not yet backed by real enterprise customer historical logs)
 - **Architecture & API Docs:** [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`docs/API_AND_STATE_MACHINE.md`](docs/API_AND_STATE_MACHINE.md) · [`BUILD_STATUS.md`](BUILD_STATUS.md)
 
 ---
@@ -180,11 +181,11 @@ python tests/e2e/run_playwright_qa.py
 
 ## 9. Deployment & Troubleshooting
 
-### Deploying on Vercel (Single Project)
-1. Provision PostgreSQL (e.g., Supabase or Neon) and private cloud object storage (Supabase Storage private bucket or Vercel Blob private store).
-2. Configure environment variables (`APP_ENV=production`, `APP_SECRET_KEY`, `DATABASE_URL`, `DIRECT_DATABASE_URL`, `STORAGE_BACKEND`, and Supabase/Blob credentials).
-3. Run schema + RLS migrations against the target Postgres instance: `alembic upgrade head`.
-4. Build and deploy via Vercel CLI (`vercel deploy` for preview verification, then `vercel deploy --prod`).
+### Live Deployment Topology (`invoiceai-desk`)
+1. **PostgreSQL + RLS:** Managed Supabase Postgres (`invoiceai-db`, Mumbai `bom1`) migrated via `alembic upgrade head` (`23` public tables, `20` tenant-isolated RLS tables & policies).
+2. **Private Object Storage:** Private Vercel Blob store (`invoiceai-docs`, `sin1`, `--access private`) accessed exclusively via authorized FastAPI endpoints (`X-Content-Type-Options: nosniff`).
+3. **Fluid Compute Runtime:** Python 3.12 FastAPI serverless entrypoint (`api/index.py`, co-located in `bom1`) + CDN React SPA (`frontend/dist`).
+4. **Deploying Updates:** Commit clean changes, run backend/frontend verification suites, push `main`, and promote via `vercel deploy --prod`.
 
 ### Troubleshooting
 - **OCR slow or pending on large scans:** Client OCR renders via `pdfjs-dist` + `tesseract.js` in the browser; keep scans under `25` pages and use `Cancel OCR` anytime.

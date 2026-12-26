@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient
 
 from alembic import command
 from alembic.config import Config
-from backend.app.config import get_settings
+from backend.app.config import get_settings, normalize_postgres_url
 from backend.app.db import reset_db_engine
 from backend.app.main import create_app
 from backend.app.storage import VercelBlobStorageProvider
@@ -412,3 +412,12 @@ def test_vercel_blob_storage_provider_v12_private_api() -> None:
     assert json.loads(del_body.decode()) == {
         "urls": ["https://abc123store.private.blob.vercel-storage.com/org_1/inv.pdf"]
     }
+
+
+def test_normalize_postgres_url_strips_supabase_pooler_params() -> None:
+    normalized = normalize_postgres_url(
+        "postgres://user:pass@aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require&supa=base-pooler.x"
+    )
+    assert normalized == (
+        "postgresql+psycopg://user:pass@aws-1-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require"
+    )

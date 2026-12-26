@@ -3,8 +3,24 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_NON_LIBPQ_QUERY_PARAMS = frozenset({"supa", "pgbouncer", "connection_limit", "pool_timeout"})
+
+
+def normalize_postgres_url(raw_url: str) -> str:
+    """Normalize Postgres scheme to psycopg3 and strip non-libpq pooler params like 'supa'."""
+    url = raw_url.strip()
+    if not url or url.startswith("sqlite"):
+        return url
+    parsed = urlsplit(url)
+    scheme = "postgresql+psycopg" if parsed.scheme in ("postgres", "postgresql") else parsed.scheme
+    filtered_qs = [
+        (k, v) for k, v in parse_qsl(parsed.query, keep_blank_values=True) if k not in _NON_LIBPQ_QUERY_PARAMS
+    ]
+    return urlunsplit((scheme, parsed.netloc, parsed.path, urlencode(filtered_qs), parsed.fragment))
 
 
 class Settings(BaseSettings):
@@ -64,11 +80,7 @@ class Settings(BaseSettings):
         url = self.database_url.strip()
         if url == "sqlite:///./invoiceai_dev.db" and self.postgres_url.strip():
             url = self.postgres_url.strip()
-        if url.startswith("postgres://"):
-            return url.replace("postgres://", "postgresql+psycopg://", 1)
-        if url.startswith("postgresql://") and "+psycopg" not in url:
-            return url.replace("postgresql://", "postgresql+psycopg://", 1)
-        return url
+        return normalize_postgres_url(url)
 
 
 @lru_cache(maxsize=1)

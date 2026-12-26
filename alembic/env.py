@@ -8,7 +8,7 @@ from sqlalchemy import engine_from_config, pool
 
 from alembic import context
 from backend.app import models  # noqa: F401 - register ORM metadata
-from backend.app.config import get_settings
+from backend.app.config import get_settings, normalize_postgres_url
 from backend.app.db import Base
 
 config = context.config
@@ -23,11 +23,7 @@ def get_url() -> str:
     settings = get_settings()
     raw_direct = (settings.direct_database_url or settings.postgres_url_non_pooling or "").strip()
     if raw_direct:
-        if raw_direct.startswith("postgres://"):
-            return raw_direct.replace("postgres://", "postgresql+psycopg://", 1)
-        if raw_direct.startswith("postgresql://") and "+psycopg" not in raw_direct:
-            return raw_direct.replace("postgresql://", "postgresql+psycopg://", 1)
-        return raw_direct
+        return normalize_postgres_url(raw_direct)
     return settings.effective_database_url
 
 

@@ -3,6 +3,21 @@ name = "invoiceai"
 version = "0.1.0"
 description = "InvoiceAI — Invoice Exception Desk for three-way AP reconciliation"
 requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.115.12",
+    "pydantic==2.11.4",
+    "pydantic-settings==2.9.1",
+    "sqlalchemy==2.0.41",
+    "alembic==1.15.2",
+    "psycopg[binary]==3.2.9",
+    "pypdf==5.5.0",
+    "pdfplumber==0.11.6",
+    "openpyxl==3.1.5",
+    "pillow==11.2.1",
+    "python-multipart==0.0.20",
+    "PyJWT[crypto]==2.10.1",
+    "httpx==0.28.1",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

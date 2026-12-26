@@ -1,0 +1,16 @@
+.venv/
+venv/
+.local_storage/
+frontend/node_modules/
+frontend/dist/
+node_modules/
+*.db
+*.sqlite3
+playwright-report/
+test-results/
+scratch/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+__pycache__/
+*.pyc

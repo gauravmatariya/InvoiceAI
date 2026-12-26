@@ -1,0 +1,2 @@
+grn_number,po_number,supplier_name,sku,event_type,quantity,unit,event_date
+GRN-1001,PO-1001,Aarav Precision Fasteners Pvt Ltd,SS-BOLT-M8-304,ACCEPTED,100,PCS,2025-10-12

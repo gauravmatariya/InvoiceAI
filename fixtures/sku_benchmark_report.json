@@ -1,0 +1,226 @@
+{
+  "catalog_size": 42,
+  "dataset_size": 72,
+  "environment": {
+    "python_version": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "cpu_count": 12
+  },
+  "results": [
+    {
+      "method": "Exact Match (Normalized SKU)",
+      "dataset_size": 72,
+      "top1_accuracy": 0.0833,
+      "top3_recall": 0.0833,
+      "mrr": 0.0833,
+      "hard_negative_queries": 58,
+      "hard_negative_pass_rate": 0.0,
+      "total_latency_ms": 3.27,
+      "avg_latency_ms": 0.0454,
+      "error_examples": [
+        {
+          "query_id": "Q07",
+          "category": "exact_punctuation",
+          "query_sku": "SS/BOLT/M8/304",
+          "query_desc": "Hex Bolt M8x30 SS304",
+          "query_unit": "NOS",
+          "expected_id": "po_bolt_m8_304",
+          "predicted_top1": null,
+          "predicted_top1_sku": null
+        },
+        {
+          "query_id": "Q08",
+          "category": "exact_punctuation",
+          "query_sku": "BRASS VALVE 25MM",
+          "query_desc": "Forged Brass Ball Valve 25mm",
+          "query_unit": "PIECES",
+          "expected_id": "po_valve_25mm_brass",
+          "predicted_top1": null,
+          "predicted_top1_sku": null
+        },
+        {
+          "query_id": "Q09",
+          "category": "exact_punctuation",
+          "query_sku": "SEAL.NIT.40",
+          "query_desc": "Nitrile Oil Seal 40mm",
+          "query_unit": "EA",
+          "expected_id": "po_seal_40mm_nbr",
+          "predicted_top1": null,
+          "predicted_top1_sku": null
+        },
+        {
+          "query_id": "Q10",
+          "category": "exact_punctuation",
+          "query_sku": "SS NUT M10 316",
+          "query_desc": "Lock Nut M10 SS 316",
+          "query_unit": "UNIT",
+          "expected_id": "po_nut_m10_316",
+          "predicted_top1": null,
+          "predicted_top1_sku": null
+        },
+        {
+          "query_id": "Q11",
+          "category": "exact_punctuation",
+          "query_sku": "KI LUG 10MM",
+          "query_desc": "Copper Cable Lug 10mm",
+          "query_unit": "NOS",
+          "expected_id": "po_lug_10mm",
+          "predicted_top1": null,
+          "predicted_top1_sku": null
+        }
+      ]
+    },
+    {
+      "method": "Fuzzy Baseline (difflib.SequenceMatcher)",
+      "dataset_size": 72,
+      "top1_accuracy": 0.9167,
+      "top3_recall": 0.9861,
+      "mrr": 0.9468,
+      "hard_negative_queries": 58,
+      "hard_negative_pass_rate": 0.8966,
+      "total_latency_ms": 271.923,
+      "avg_latency_ms": 3.7767,
+      "error_examples": [
+        {
+          "query_id": "Q27",
+          "category": "supplier_alias",
+          "query_sku": "MFC-BALLV-25",
+          "query_desc": "Ball Valve 25mm Forged Brass",
+          "query_unit": "PCS",
+          "expected_id": "po_valve_25mm_brass",
+          "predicted_top1": "po_valve_25mm_ss304",
+          "predicted_top1_sku": "SS-VALVE-25MM-304"
+        },
+        {
+          "query_id": "Q36",
+          "category": "supplier_alias",
+          "query_sku": "CLM-WD-25-SS316",
+          "query_desc": "25mm SS 316 Hose Clamp Worm Drive",
+          "query_unit": "PCS",
+          "expected_id": "po_clamp_25mm_316",
+          "predicted_top1": "po_clamp_25mm_304",
+          "predicted_top1_sku": "HOSE-CLAMP-25MM-304"
+        },
+        {
+          "query_id": "Q63",
+          "category": "unit_hard_negative",
+          "query_sku": "VND-WASHER-10-PACK",
+          "query_desc": "Flat Washer 10mm SS 304",
+          "query_unit": "BOX",
+          "expected_id": "po_washer_10mm_box",
+          "predicted_top1": "po_washer_10mm_pcs",
+          "predicted_top1_sku": "SS-WASHER-10MM"
+        },
+        {
+          "query_id": "Q65",
+          "category": "unit_hard_negative",
+          "query_sku": "VND-ANCHOR-10-BX",
+          "query_desc": "Anchor Fastener 10mm Carbon Steel",
+          "query_unit": "BOX",
+          "expected_id": "po_anchor_10mm_box",
+          "predicted_top1": "po_anchor_10mm",
+          "predicted_top1_sku": "BF-ANCHOR-10MM"
+        },
+        {
+          "query_id": "Q67",
+          "category": "unit_hard_negative",
+          "query_sku": "VND-VALVE-25-CTN",
+          "query_desc": "Forged Brass Ball Valve 25mm",
+          "query_unit": "CTN",
+          "expected_id": "po_valve_25mm_ctn",
+          "predicted_top1": "po_valve_25mm_brass",
+          "predicted_top1_sku": "BRASS-VALVE-25MM"
+        }
+      ]
+    },
+    {
+      "method": "CharNgramTfIdfRanker (3..5 char + token + attribute gate)",
+      "dataset_size": 72,
+      "top1_accuracy": 1.0,
+      "top3_recall": 1.0,
+      "mrr": 1.0,
+      "hard_negative_queries": 58,
+      "hard_negative_pass_rate": 1.0,
+      "total_latency_ms": 89.685,
+      "avg_latency_ms": 1.2456,
+      "error_examples": [],
+      "index_build_ms": 10.715
+    }
+  ],
+  "category_breakdown": {
+    "dimension_hard_negative": {
+      "method": "CharNgramTfIdfRanker[dimension_hard_negative]",
+      "dataset_size": 12,
+      "top1_accuracy": 1.0,
+      "top3_recall": 1.0,
+      "mrr": 1.0,
+      "hard_negative_queries": 12,
+      "hard_negative_pass_rate": 1.0,
+      "total_latency_ms": 14.39,
+      "avg_latency_ms": 1.1992,
+      "error_examples": []
+    },
+    "exact_punctuation": {
+      "method": "CharNgramTfIdfRanker[exact_punctuation]",
+      "dataset_size": 12,
+      "top1_accuracy": 1.0,
+      "top3_recall": 1.0,
+      "mrr": 1.0,
+      "hard_negative_queries": 0,
+      "hard_negative_pass_rate": 1.0,
+      "total_latency_ms": 14.157,
+      "avg_latency_ms": 1.1798,
+      "error_examples": []
+    },
+    "grade_hard_negative": {
+      "method": "CharNgramTfIdfRanker[grade_hard_negative]",
+      "dataset_size": 12,
+      "top1_accuracy": 1.0,
+      "top3_recall": 1.0,
+      "mrr": 1.0,
+      "hard_negative_queries": 12,
+      "hard_negative_pass_rate": 1.0,
+      "total_latency_ms": 15.217,
+      "avg_latency_ms": 1.2681,
+      "error_examples": []
+    },
+    "ocr_noise": {
+      "method": "CharNgramTfIdfRanker[ocr_noise]",
+      "dataset_size": 12,
+      "top1_accuracy": 1.0,
+      "top3_recall": 1.0,
+      "mrr": 1.0,
+      "hard_negative_queries": 10,
+      "hard_negative_pass_rate": 1.0,
+      "total_latency_ms": 14.857,
+      "avg_latency_ms": 1.2381,
+      "error_examples": []
+    },
+    "supplier_alias": {
+      "method": "CharNgramTfIdfRanker[supplier_alias]",
+      "dataset_size": 14,
+      "top1_accuracy": 1.0,
+      "top3_recall": 1.0,
+      "mrr": 1.0,
+      "hard_negative_queries": 14,
+      "hard_negative_pass_rate": 1.0,
+      "total_latency_ms": 17.961,
+      "avg_latency_ms": 1.2829,
+      "error_examples": []
+    },
+    "unit_hard_negative": {
+      "method": "CharNgramTfIdfRanker[unit_hard_negative]",
+      "dataset_size": 10,
+      "top1_accuracy": 1.0,
+      "top3_recall": 1.0,
+      "mrr": 1.0,
+      "hard_negative_queries": 10,
+      "hard_negative_pass_rate": 1.0,
+      "total_latency_ms": 12.722,
+      "avg_latency_ms": 1.2722,
+      "error_examples": []
+    }
+  }
+}

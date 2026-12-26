@@ -1,0 +1,2 @@
+po_number,supplier_name,gstin,sku,description,quantity,unit,expected_rate,currency,po_date
+PO-1042,Mehta Flow Control Systems Pvt Ltd,24AABCM1042D1Z9,BRASS-VALVE-25MM,Forged Brass Ball Valve 25mm,100,PCS,500.00,INR,2025-11-01

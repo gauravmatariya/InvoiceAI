@@ -1,0 +1,362 @@
+{
+  "currency": "INR",
+  "scenarios": [
+    {
+      "id": "01_clean_match",
+      "name": "Clean match",
+      "po": {
+        "number": "PO-1001",
+        "qty": "100",
+        "rate": "500.00",
+        "unit": "PCS"
+      },
+      "receipts": [
+        {
+          "qty": "100",
+          "type": "ACCEPTED"
+        }
+      ],
+      "invoice": {
+        "number": "APF/25-26/001",
+        "qty": "100",
+        "rate": "500.00",
+        "unit": "PCS",
+        "grand_total": "50000.00"
+      },
+      "expected": {
+        "status": "MATCHED",
+        "unsupported_qty": "0.00",
+        "qty_exposure": "0.00",
+        "rate_exposure": "0.00",
+        "known_exposure": "0.00",
+        "exposure_unknown": false,
+        "reason_codes": []
+      }
+    },
+    {
+      "id": "02_partial_delivery",
+      "name": "Partial delivery",
+      "po": {
+        "number": "PO-1042",
+        "qty": "100",
+        "rate": "500.00",
+        "unit": "PCS"
+      },
+      "receipts": [
+        {
+          "qty": "80",
+          "type": "ACCEPTED"
+        }
+      ],
+      "invoice": {
+        "number": "MFC/25-26/042",
+        "qty": "100",
+        "rate": "500.00",
+        "unit": "PCS",
+        "grand_total": "50000.00"
+      },
+      "expected": {
+        "status": "NEEDS_REVIEW",
+        "unsupported_qty": "20.00",
+        "qty_exposure": "10000.00",
+        "rate_exposure": "0.00",
+        "known_exposure": "10000.00",
+        "exposure_unknown": false,
+        "reason_codes": [
+          "PARTIAL_DELIVERY"
+        ]
+      }
+    },
+    {
+      "id": "03_later_receipt",
+      "name": "Later receipt + double rerun idempotency",
+      "base_scenario": "02_partial_delivery",
+      "added_receipt": {
+        "qty": "20",
+        "type": "ACCEPTED"
+      },
+      "reruns": 2,
+      "expected": {
+        "status": "MATCHED",
+        "unsupported_qty": "0.00",
+        "known_exposure": "0.00",
+        "allocated_qty": "100.00",
+        "no_double_allocation": true
+      }
+    },
+    {
+      "id": "04_price_mismatch",
+      "name": "Price mismatch",
+      "po": {
+        "number": "PO-1004",
+        "qty": "100",
+        "rate": "500.00",
+        "unit": "PCS"
+      },
+      "receipts": [
+        {
+          "qty": "100",
+          "type": "ACCEPTED"
+        }
+      ],
+      "invoice": {
+        "number": "APF/25-26/004",
+        "qty": "100",
+        "rate": "520.00",
+        "unit": "PCS",
+        "grand_total": "52000.00"
+      },
+      "expected": {
+        "status": "NEEDS_REVIEW",
+        "unsupported_qty": "0.00",
+        "qty_exposure": "0.00",
+        "rate_exposure": "2000.00",
+        "known_exposure": "2000.00",
+        "reason_codes": [
+          "PRICE_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "05_overlap",
+      "name": "Overlap quantity + price variance",
+      "po": {
+        "number": "PO-1005",
+        "qty": "100",
+        "rate": "500.00",
+        "unit": "PCS"
+      },
+      "receipts": [
+        {
+          "qty": "80",
+          "type": "ACCEPTED"
+        }
+      ],
+      "invoice": {
+        "number": "APF/25-26/005",
+        "qty": "100",
+        "rate": "520.00",
+        "unit": "PCS",
+        "grand_total": "52000.00"
+      },
+      "expected": {
+        "status": "NEEDS_REVIEW",
+        "supported_qty": "80.00",
+        "unsupported_qty": "20.00",
+        "qty_exposure": "10400.00",
+        "rate_exposure": "1600.00",
+        "known_exposure": "12000.00",
+        "reason_codes": [
+          "PARTIAL_DELIVERY",
+          "PRICE_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "06_prior_invoice",
+      "name": "Prior invoice capacity consumption",
+      "po": {
+        "number": "PO-1006",
+        "qty": "100",
+        "rate": "500.00",
+        "unit": "PCS"
+      },
+      "receipts": [
+        {
+          "qty": "100",
+          "type": "ACCEPTED"
+        }
+      ],
+      "prior_invoice": {
+        "number": "APF/25-26/006A",
+        "qty": "60",
+        "rate": "500.00"
+      },
+      "invoice": {
+        "number": "APF/25-26/006B",
+        "qty": "50",
+        "rate": "500.00",
+        "unit": "PCS",
+        "grand_total": "25000.00"
+      },
+      "expected": {
+        "status": "NEEDS_REVIEW",
+        "previously_billed_qty": "60.00",
+        "available_qty": "40.00",
+        "unsupported_qty": "10.00",
+        "qty_exposure": "5000.00",
+        "known_exposure": "5000.00",
+        "reason_codes": [
+          "OVER_BILLED_CAPACITY"
+        ]
+      }
+    },
+    {
+      "id": "07_replay",
+      "name": "Replay duplicate detection",
+      "expected": {
+        "duplicate_status": "CONFIRMED_BUSINESS_DUPLICATE",
+        "allocated_qty": "0.00",
+        "known_exposure": "0.00",
+        "reason_codes": [
+          "CONFIRMED_DUPLICATE"
+        ]
+      }
+    },
+    {
+      "id": "08_similar_amounts",
+      "name": "Different vendors same amount and invoice number",
+      "expected": {
+        "cross_vendor_duplicate": false,
+        "both_unique": true
+      }
+    },
+    {
+      "id": "09_unit_ambiguity",
+      "name": "Unit ambiguity (PCS vs CTN)",
+      "po": {
+        "number": "PO-1009",
+        "qty": "100",
+        "rate": "500.00",
+        "unit": "PCS"
+      },
+      "receipts": [
+        {
+          "qty": "100",
+          "type": "ACCEPTED",
+          "unit": "PCS"
+        }
+      ],
+      "invoice": {
+        "number": "UNIT/25-26/009",
+        "qty": "10",
+        "rate": "5000.00",
+        "unit": "CTN",
+        "grand_total": "50000.00"
+      },
+      "expected": {
+        "status": "NEEDS_REVIEW",
+        "exposure_unknown": true,
+        "known_exposure": "0.00",
+        "reason_codes": [
+          "UNIT_AMBIGUITY"
+        ]
+      }
+    },
+    {
+      "id": "10_alias",
+      "name": "Approved supplier SKU alias",
+      "po": {
+        "number": "PO-1010",
+        "sku": "FAST-M10-304",
+        "qty": "100",
+        "rate": "500.00",
+        "unit": "PCS"
+      },
+      "receipts": [
+        {
+          "qty": "100",
+          "type": "ACCEPTED"
+        }
+      ],
+      "alias": {
+        "alias_sku": "VND-HEX-M10-SS",
+        "canonical_sku": "FAST-M10-304"
+      },
+      "invoice": {
+        "number": "ALIAS/25-26/010",
+        "sku": "VND-HEX-M10-SS",
+        "qty": "100",
+        "rate": "500.00",
+        "unit": "PCS"
+      },
+      "expected": {
+        "status": "MATCHED",
+        "matched_via": "approved_alias",
+        "known_exposure": "0.00"
+      }
+    },
+    {
+      "id": "11_no_receipt",
+      "name": "Missing GRN receipt",
+      "po": {
+        "number": "PO-1011",
+        "qty": "100",
+        "rate": "500.00",
+        "unit": "PCS"
+      },
+      "receipts": [],
+      "invoice": {
+        "number": "NOGRN/25-26/011",
+        "qty": "100",
+        "rate": "500.00",
+        "unit": "PCS"
+      },
+      "expected": {
+        "status": "NEEDS_REVIEW",
+        "reason_codes": [
+          "MISSING_RECEIPT"
+        ],
+        "known_exposure": "50000.00"
+      }
+    },
+    {
+      "id": "12_rounding",
+      "name": "Rounding tolerance 0.01 vs 0.02",
+      "policy": {
+        "amount_rounding_tolerance": "0.01"
+      },
+      "within_diff": "0.01",
+      "flagged_diff": "0.02",
+      "expected": {
+        "within_status": "MATCHED",
+        "flagged_status": "NEEDS_REVIEW",
+        "flagged_reason_codes": [
+          "TOTAL_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "13_tax_arithmetic",
+      "name": "Tax & grand total arithmetic mismatch",
+      "subtotal": "10000.00",
+      "stated_tax_total": "1800.00",
+      "grand_total": "11900.00",
+      "expected": {
+        "status": "NEEDS_REVIEW",
+        "unexplained_total_diff": "100.00",
+        "reason_codes": [
+          "TOTAL_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "14_weak_scan",
+      "name": "Weak OCR requires human confirmation",
+      "expected": {
+        "status": "NEEDS_REVIEW",
+        "reason_codes_contains": "WEAK_OCR",
+        "auto_cleared": false
+      }
+    },
+    {
+      "id": "15_concurrency",
+      "name": "Optimistic concurrency and capacity lock",
+      "expected": {
+        "stale_edit_status_code": 409,
+        "no_over_allocation": true
+      }
+    },
+    {
+      "id": "16_isolation",
+      "name": "Cross-workspace isolation",
+      "expected": {
+        "cross_tenant_status_codes": [
+          403,
+          404
+        ],
+        "zero_content_leakage": true
+      }
+    }
+  ]
+}

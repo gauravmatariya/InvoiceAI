@@ -105,6 +105,7 @@ def test_health_and_sample_po1042_lifecycle(api_client: TestClient) -> None:
     updated_case = attach_res.json()
     assert updated_case["status"] == "MATCHED"
     assert updated_case["known_exposure_amount"] == "0.00"
+    assert all(len(sf["sha256_checksum"]) <= 64 for sf in updated_case["source_files"])
 
     # Rerun twice to confirm idempotency and no double allocation
     for _ in range(2):

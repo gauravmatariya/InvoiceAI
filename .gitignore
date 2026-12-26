@@ -1,0 +1,23 @@
+# Gitignore for InvoiceAI
+.env
+.env.*
+!.env.example
+.vercel/
+.vercel
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+frontend/dist/
+.local_storage/
+*.db
+*.sqlite3
+*.tsbuildinfo
+playwright-report/
+test-results/
+scratch/

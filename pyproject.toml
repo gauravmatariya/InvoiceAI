@@ -1,0 +1,26 @@
+[project]
+name = "invoiceai"
+version = "0.1.0"
+description = "InvoiceAI — Invoice Exception Desk for three-way AP reconciliation"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+exclude = ["alembic/versions/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008", "E501"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = false
+warn_unused_ignores = true
+ignore_missing_imports = true
+mypy_path = "."

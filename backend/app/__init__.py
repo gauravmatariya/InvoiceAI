@@ -1,0 +1,1 @@
+"""InvoiceAI FastAPI application package."""

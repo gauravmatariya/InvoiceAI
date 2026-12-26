@@ -21,9 +21,11 @@ class Settings(BaseSettings):
     default_timezone: str = "Asia/Kolkata"
     default_currency: str = "INR"
 
-    # Database
+    # Database (supports explicit DATABASE_URL or Vercel Marketplace POSTGRES_URL)
     database_url: str = "sqlite:///./invoiceai_dev.db"
     direct_database_url: str | None = None
+    postgres_url: str = ""
+    postgres_url_non_pooling: str = ""
 
     # Supabase optional cloud auth + private storage
     supabase_url: str = ""
@@ -60,6 +62,8 @@ class Settings(BaseSettings):
     @property
     def effective_database_url(self) -> str:
         url = self.database_url.strip()
+        if url == "sqlite:///./invoiceai_dev.db" and self.postgres_url.strip():
+            url = self.postgres_url.strip()
         if url.startswith("postgres://"):
             return url.replace("postgres://", "postgresql+psycopg://", 1)
         if url.startswith("postgresql://") and "+psycopg" not in url:

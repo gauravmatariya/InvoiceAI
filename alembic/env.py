@@ -21,13 +21,13 @@ target_metadata = Base.metadata
 
 def get_url() -> str:
     settings = get_settings()
-    if settings.direct_database_url:
-        url = settings.direct_database_url.strip()
-        if url.startswith("postgres://"):
-            return url.replace("postgres://", "postgresql+psycopg://", 1)
-        if url.startswith("postgresql://") and "+psycopg" not in url:
-            return url.replace("postgresql://", "postgresql+psycopg://", 1)
-        return url
+    raw_direct = (settings.direct_database_url or settings.postgres_url_non_pooling or "").strip()
+    if raw_direct:
+        if raw_direct.startswith("postgres://"):
+            return raw_direct.replace("postgres://", "postgresql+psycopg://", 1)
+        if raw_direct.startswith("postgresql://") and "+psycopg" not in raw_direct:
+            return raw_direct.replace("postgresql://", "postgresql+psycopg://", 1)
+        return raw_direct
     return settings.effective_database_url
 
 

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import httpx
 import jwt
 import pytest
 from fastapi.testclient import TestClient
@@ -16,6 +18,7 @@ from alembic.config import Config
 from backend.app.config import get_settings
 from backend.app.db import reset_db_engine
 from backend.app.main import create_app
+from backend.app.storage import VercelBlobStorageProvider
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 FIXTURES_FILES = ROOT_DIR / "fixtures" / "files"
@@ -363,3 +366,49 @@ def test_auth_upload_edit_concurrency_isolation_and_retention(
     assert purge_res.json()["deleted_batches"] == 1
     assert api_client.get(f"/api/files/{inv_file_id}/content", headers=hdr_a).status_code == 404
     assert not any(p.is_file() for p in storage_dir.rglob("*"))
+
+
+def test_vercel_blob_storage_provider_v12_private_api() -> None:
+    calls: list[tuple[str, str, dict[str, str], bytes]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append((request.method, str(request.url), dict(request.headers), request.content))
+        if request.method == "PUT":
+            return httpx.Response(200, json={"pathname": "org_1/inv.pdf", "url": "https://abc123.private.blob.vercel-storage.com/org_1/inv.pdf"})
+        if request.method == "GET":
+            return httpx.Response(200, content=b"%PDF-1.4 mock")
+        if request.method == "POST" and str(request.url).endswith("/delete"):
+            return httpx.Response(200, json={"deleted": 1})
+        return httpx.Response(404)
+
+    provider = VercelBlobStorageProvider(
+        "vercel_blob_rw_Abc123Store_secretpart",
+        transport=httpx.MockTransport(handler),
+    )
+    provider.put_bytes("/org_1/inv.pdf", b"%PDF-1.4 mock", "application/pdf")
+    got = provider.get_bytes("org_1/inv.pdf")
+    provider.delete_object("org_1/inv.pdf")
+
+    assert got == b"%PDF-1.4 mock"
+    assert len(calls) == 3
+
+    put_method, put_url, put_hdrs, put_body = calls[0]
+    assert put_method == "PUT"
+    assert put_url == "https://blob.vercel-storage.com?pathname=org_1%2Finv.pdf"
+    assert put_hdrs["x-api-version"] == "12"
+    assert put_hdrs["x-vercel-blob-access"] == "private"
+    assert put_hdrs["x-allow-overwrite"] == "1"
+    assert put_hdrs["x-add-random-suffix"] == "0"
+    assert put_body == b"%PDF-1.4 mock"
+
+    get_method, get_url, get_hdrs, _ = calls[1]
+    assert get_method == "GET"
+    assert get_url == "https://abc123store.private.blob.vercel-storage.com/org_1/inv.pdf"
+    assert get_hdrs["authorization"] == "Bearer vercel_blob_rw_Abc123Store_secretpart"
+
+    del_method, del_url, _, del_body = calls[2]
+    assert del_method == "POST"
+    assert del_url == "https://blob.vercel-storage.com/delete"
+    assert json.loads(del_body.decode()) == {
+        "urls": ["https://abc123store.private.blob.vercel-storage.com/org_1/inv.pdf"]
+    }

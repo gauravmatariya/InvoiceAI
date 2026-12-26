@@ -33,8 +33,10 @@ def create_db_engine(database_url: str | None = None) -> Engine:
         )
         event.listen(engine, "connect", _configure_sqlite_pragmas)
         return engine
+    # Disable automatic prepared statements for PgBouncer transaction pool compatibility
     return create_engine(
         url,
+        connect_args={"prepare_threshold": None},
         pool_pre_ping=True,
         pool_recycle=300,
         pool_size=3,

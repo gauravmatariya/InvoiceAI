@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
+import { storePrivateAuth, clearAllStoredSessions } from '../lib/api';
 import { LandingPage } from '../pages/LandingPage';
+import { ReconciliationsPage } from '../pages/ReconciliationsPage';
 import { AppShell } from '../components/AppShell';
 import { StaleConflictBanner } from '../components/UiStates';
 
@@ -76,5 +78,56 @@ describe('Onboarding & Navigation boundaries', () => {
     expect(screen.getByText(/Case version mismatch/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Reload latest/i }));
     expect(onReload).toHaveBeenCalledTimes(1);
+  });
+
+  it('transitions ReconciliationsPage cleanly from loading/anonymous to authenticated without hook mismatch', async () => {
+    clearAllStoredSessions();
+    storePrivateAuth('test-jwt-token', 'org-1');
+
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('/api/auth/me')) {
+        return new Response(
+          JSON.stringify({
+            access_token: 'test-jwt-token',
+            user: { id: 'u1', email: 'qa@example.in', full_name: 'QA User' },
+            organizations: [
+              {
+                id: 'org-1',
+                name: 'QA Corp',
+                slug: 'qa-corp',
+                base_currency: 'INR',
+                timezone: 'Asia/Kolkata',
+                retention_days: 30,
+                is_sample: false,
+                role: 'ADMIN',
+              },
+            ],
+            active_organization_id: 'org-1',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      if (url.endsWith('/api/batches')) {
+        return new Response(JSON.stringify([]), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('{}', { status: 404, headers: { 'Content-Type': 'application/json' } });
+    }) as typeof fetch;
+
+    try {
+      renderWithProviders(<ReconciliationsPage />);
+      await waitFor(() => {
+        expect(
+          screen.getByRole('heading', { name: /Reconciliations & Upload Workbench/i }),
+        ).toBeInTheDocument();
+      });
+    } finally {
+      globalThis.fetch = origFetch;
+      clearAllStoredSessions();
+    }
   });
 });

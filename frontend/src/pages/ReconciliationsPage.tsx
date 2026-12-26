@@ -102,6 +102,33 @@ export function ReconciliationsPage() {
     }
   }, [batchesQuery.data, activeBatch, isNewMode]);
 
+  // Pre-reconciliation summary counts (must sit above any early return per Rules of Hooks)
+  const readiness = useMemo(() => {
+    let accepted = 0;
+    let duplicate = 0;
+    let incomplete = 0;
+    let rejected = 0;
+
+    for (const f of uploadedFiles) {
+      const st = (f.status || '').toUpperCase();
+      if (st === 'REJECTED' || st === 'ERROR' || st === 'FAILED') {
+        rejected += 1;
+      } else if (st === 'DUPLICATE' || st === 'CONFIRMED_DUPLICATE') {
+        duplicate += 1;
+      } else if (st === 'NEEDS_OCR' || st === 'NEEDS_MAPPING' || st === 'INCOMPLETE') {
+        incomplete += 1;
+      } else {
+        accepted += 1;
+      }
+    }
+    for (const p of pendingUploads) {
+      if (p.state === 'error') rejected += 1;
+      else incomplete += 1;
+    }
+
+    return { accepted, duplicate, incomplete, rejected };
+  }, [uploadedFiles, pendingUploads]);
+
   if (mode === 'anonymous') {
     return (
       <EmptyPanel
@@ -306,33 +333,6 @@ export function ReconciliationsPage() {
       setGlobalError(err instanceof ApiError ? err.message : 'Unable to delete file.');
     }
   };
-
-  // Pre-reconciliation summary counts
-  const readiness = useMemo(() => {
-    let accepted = 0;
-    let duplicate = 0;
-    let incomplete = 0;
-    let rejected = 0;
-
-    for (const f of uploadedFiles) {
-      const st = (f.status || '').toUpperCase();
-      if (st === 'REJECTED' || st === 'ERROR' || st === 'FAILED') {
-        rejected += 1;
-      } else if (st === 'DUPLICATE' || st === 'CONFIRMED_DUPLICATE') {
-        duplicate += 1;
-      } else if (st === 'NEEDS_OCR' || st === 'NEEDS_MAPPING' || st === 'INCOMPLETE') {
-        incomplete += 1;
-      } else {
-        accepted += 1;
-      }
-    }
-    for (const p of pendingUploads) {
-      if (p.state === 'error') rejected += 1;
-      else incomplete += 1;
-    }
-
-    return { accepted, duplicate, incomplete, rejected };
-  }, [uploadedFiles, pendingUploads]);
 
   const handleRunReconciliation = async () => {
     if (!activeBatch) return;
